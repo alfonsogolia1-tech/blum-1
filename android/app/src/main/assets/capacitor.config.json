@@ -1,0 +1,12 @@
+{
+	"appId": "it.blumadjust.app",
+	"appName": "BlumAdjust",
+	"webDir": "www",
+	"backgroundColor": "#0f172a",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"allowMixedContent": false
+	}
+}

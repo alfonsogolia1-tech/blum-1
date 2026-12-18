@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="BlumAdjust">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23f26f21'/%3E%3Cpath d='M55 137l82-82M120 55h17v17M72 137H55v-17' stroke='white' stroke-width='14' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23f26f21'/%3E%3Cpath d='M55 137l82-82M120 55h17v17M72 137H55v-17' stroke='white' stroke-width='14' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+    <title>Guida Tecnica Regolazione Cerniere Blum (3 Cerniere)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        blum: {
+                            orange: '#f26f21',
+                            orangeHover: '#d95b12',
+                            dark: '#111827',
+                            panel: '#1f2937',
+                            border: '#374151',
+                            blue: '#0284c7'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f3f4f6;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Animazione pulsante per viti evidenziate */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.9); opacity: 0.9; }
+            50% { transform: scale(1.15); opacity: 0.4; }
+            100% { transform: scale(0.9); opacity: 0.9; }
+        }
+        .pulse-target {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: pulse-ring 1.6s infinite ease-in-out;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+        .tab-active {
+            border-bottom: 3px solid #f26f21;
+            color: #f26f21;
+            background-color: rgba(242, 111, 33, 0.08);
+        }
+        .screw-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- Header -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30 shadow-lg">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 shrink-0">
+                <div class="w-10 h-10 rounded-lg bg-blum-orange flex items-center justify-center shadow-md shadow-orange-900/40 shrink-0">
+                    <i class="fa-solid fa-screwdriver-wrench text-white text-lg"></i>
+                </div>
+                <div class="leading-tight">
+                    <div class="text-sm sm:text-base font-bold text-white">BlumAdjust Pro</div>
+                    <div class="text-[11px] text-slate-400">3 Cerniere · Eccentrica</div>
+                </div>
+            </div>
+            <!-- Selettore Lato Cerniere + Installa -->
+            <div class="flex items-center gap-2 ml-auto">
+                <button id="btn-install-app" onclick="installPWA()" class="hidden px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white items-center gap-1.5 shadow transition-colors">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hidden sm:inline">Installa App</span>
+                </button>
+                <button onclick="openApkGuide()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-700 hover:bg-slate-600 text-white flex items-center gap-1.5 border border-slate-600 transition-colors" title="Scarica HTML / Guida APK">
+                    <i class="fa-brands fa-android text-emerald-400"></i>
+                    <span class="hidden sm:inline">APK</span>
+                </button>
+                <div class="flex items-center gap-1.5 bg-slate-800 p-1 rounded-lg border border-slate-700">
+                    <span class="text-[11px] text-slate-400 hidden sm:inline pl-2">Cerniere a:</span>
+                    <button id="btn-side-left" onclick="setHingeSide('left')" class="px-3 py-1.5 text-xs font-semibold rounded-md transition-colors bg-blum-orange text-white">
+                        Sinistra
+                    </button>
+                    <button id="btn-side-right" onclick="setHingeSide('right')" class="px-3 py-1.5 text-xs font-semibold rounded-md transition-colors text-slate-300 hover:text-white">
+                        Destra
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="max-w-5xl mx-auto px-2 flex overflow-x-auto no-scrollbar border-t border-slate-800/60">
+            <button onclick="switchTab('camera')" id="tab-camera" class="flex-1 min-w-[115px] py-3 px-2 text-xs sm:text-sm font-semibold text-center transition-colors tab-active flex flex-col sm:flex-row items-center justify-center gap-1.5">
+                <i class="fa-solid fa-camera"></i>
+                <span>Fotocamera AI</span>
+            </button>
+            <button onclick="switchTab('diagnostica')" id="tab-diagnostica" class="flex-1 min-w-[110px] py-3 px-2 text-xs sm:text-sm font-semibold text-center text-slate-400 hover:text-slate-200 transition-colors flex flex-col sm:flex-row items-center justify-center gap-1.5">
+                <i class="fa-solid fa-stethoscope"></i>
+                <span>Diagnostica</span>
+            </button>
+            <button onclick="switchTab('reset')" id="tab-reset" class="flex-1 min-w-[110px] py-3 px-2 text-xs sm:text-sm font-semibold text-center text-slate-400 hover:text-slate-200 transition-colors flex flex-col sm:flex-row items-center justify-center gap-1.5">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Reset a Zero</span>
+            </button>
+            <button onclick="switchTab('mappa')" id="tab-mappa" class="flex-1 min-w-[110px] py-3 px-2 text-xs sm:text-sm font-semibold text-center text-slate-400 hover:text-slate-200 transition-colors flex flex-col sm:flex-row items-center justify-center gap-1.5">
+                <i class="fa-solid fa-diagram-project"></i>
+                <span>Mappa Cerniera</span>
+            </button>
+            <button onclick="switchTab('note')" id="tab-note" class="flex-1 min-w-[110px] py-3 px-2 text-xs sm:text-sm font-semibold text-center text-slate-400 hover:text-slate-200 transition-colors flex flex-col sm:flex-row items-center justify-center gap-1.5">
+                <i class="fa-solid fa-clipboard-list"></i>
+                <span>Registro Giri</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-12">
+
+        <!-- ================= TAB 0: FOTOCAMERA AI ================= -->
+        <section id="section-camera" class="space-y-5">
+            <!-- Introduzione rapida -->
+            <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 flex items-start gap-3 text-sm">
+                <i class="fa-solid fa-wand-magic-sparkles text-blum-orange mt-0.5 text-base"></i>
+                <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                    Inquadra l'anta chiusa frontalmente oppure carica una foto/video dalla galleria. Usa la <strong>griglia di allineamento</strong> per verificare il piombo e premi <strong>Analizza con AI</strong> per ottenere la guida passo passo su quale vite ruotare.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- Colonna Sinistra: Camera / Anteprima Media -->
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden shadow-xl relative">
+                        <!-- Area Viewport (16:9 / verticale adattivo) -->
+                        <div class="relative w-full aspect-[3/4] sm:aspect-[4/3] bg-slate-950 flex items-center justify-center overflow-hidden">
+                            <!-- Placeholder iniziale -->
+                            <div id="camera-placeholder" class="text-center p-6 space-y-3 z-10">
+                                <div class="w-16 h-16 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center mx-auto text-slate-400">
+                                    <i class="fa-solid fa-camera text-2xl"></i>
+                                </div>
+                                <div class="text-sm font-semibold text-white">Fotocamera non attiva</div>
+                                <p class="text-xs text-slate-400 max-w-xs mx-auto">
+                                    Attiva la fotocamera dal vivo per allineare l'anta con la griglia, oppure carica una foto o un breve video dal dispositivo.
+                                </p>
+                            </div>
+
+                            <!-- Video Fotocamera dal vivo -->
+                            <video id="camera-video" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+
+                            <!-- Player Video caricato da galleria -->
+                            <video id="uploaded-video" controls playsinline class="hidden w-full h-full object-contain bg-black"></video>
+
+                            <!-- Anteprima Immagine catturata/caricata -->
+                            <img id="captured-preview" alt="Anteprima acquisita" class="hidden w-full h-full object-contain bg-black" />
+
+                            <!-- Canvas nascosto per estrazione fotogrammi -->
+                            <canvas id="capture-canvas" class="hidden"></canvas>
+
+                            <!-- Overlay Griglia e Linee di Piombo (attivo quando si inquadra) -->
+                            <div id="alignment-grid" class="hidden pointer-events-none absolute inset-0 z-20">
+                                <!-- Griglia dei terzi -->
+                                <div class="w-full h-full grid grid-cols-3 grid-rows-3">
+                                    <div class="border-r border-b border-white/25"></div>
+                                    <div class="border-r border-b border-white/25"></div>
+                                    <div class="border-b border-white/25"></div>
+                                    <div class="border-r border-b border-white/25"></div>
+                                    <div class="border-r border-b border-white/25"></div>
+                                    <div class="border-b border-white/25"></div>
+                                    <div class="border-r border-white/25"></div>
+                                    <div class="border-r border-white/25"></div>
+                                    <div></div>
+                                </div>
+                                <!-- Linea verticale centrale (piombo) -->
+                                <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-blum-orange/60"></div>
+                                <!-- Linea orizzontale centrale (livella) -->
+                                <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[2px] bg-sky-400/60"></div>
+                                <!-- Etichetta stato -->
+                                <span class="absolute top-3 left-3 px-2 py-0.5 rounded bg-slate-900/75 text-[10px] font-semibold text-white border border-white/20">
+                                    <i class="fa-solid fa-crosshairs text-blum-orange mr-1"></i> Piombo attivo
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Barra Controlli Sotto la Camera -->
+                        <div class="bg-slate-800 border-t border-slate-700 p-3 flex flex-wrap items-center justify-center gap-2.5">
+                            <button id="btn-toggle-camera" onclick="toggleCamera()" class="flex-1 min-w-[130px] px-3.5 py-2.5 rounded-xl bg-blum-orange hover:bg-blum-orangeHover text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors shadow">
+                                <i class="fa-solid fa-video"></i>
+                                <span>Camera Live</span>
+                            </button>
+
+                            <button id="btn-snap-photo" onclick="snapPhoto()" disabled class="hidden flex-1 min-w-[120px] px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold items-center justify-center gap-2 transition-colors shadow">
+                                <i class="fa-solid fa-camera-retro"></i>
+                                <span>Scatta Foto</span>
+                            </button>
+
+                            <!-- Pulsante diretto per la fotocamera nativa su smartphone (funziona anche se Camera Live è bloccata) -->
+                            <label for="native-camera-input" class="flex-1 min-w-[140px] px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow">
+                                <i class="fa-solid fa-camera"></i>
+                                <span>Scatta dal Cell</span>
+                            </label>
+                            <input id="native-camera-input" type="file" accept="image/*" capture="environment" onchange="handleFileUpload(event)" class="hidden" />
+
+                            <label for="media-upload" class="flex-1 min-w-[140px] px-3.5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                                <i class="fa-solid fa-photo-film"></i>
+                                <span>Galleria / Video</span>
+                            </label>
+                            <input id="media-upload" type="file" accept="image/*,video/*" onchange="handleFileUpload(event)" class="hidden" />
+
+                            <button id="btn-toggle-grid" onclick="toggleGrid()" title="Mostra/Nascondi griglia" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs sm:text-sm transition-colors">
+                                <i class="fa-solid fa-border-all"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Box Avviso Camera / Errori -->
+                    <div id="camera-alert" class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs sm:text-sm text-amber-200 flex items-start gap-2.5">
+                        <i class="fa-solid fa-triangle-exclamation mt-0.5 shrink-0"></i>
+                        <div id="camera-alert-text"></div>
+                    </div>
+                </div>
+
+                <!-- Colonna Destra: Descrizione, Analisi AI e Risultato -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Analisi Guidata AI</h2>
+                            <span id="ai-side-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700">
+                                Cerniere: Sinistra
+                            </span>
+                        </div>
+
+                        <div>
+                            <label for="ai-problem-desc" class="block text-xs text-slate-300 font-medium mb-1.5">
+                                Descrivi brevemente il problema (opzionale)
+                            </label>
+                            <textarea id="ai-problem-desc" rows="2" placeholder="Es. l'anta tocca in basso a destra, oppure sporge troppo in alto..." class="w-full rounded-xl bg-slate-900 border border-slate-700 p-3 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blum-orange transition-colors"></textarea>
+                        </div>
+
+                        <div id="ai-media-status" class="text-xs text-slate-400 flex items-center gap-2">
+                            <i class="fa-regular fa-circle"></i>
+                            <span>Nessun fotogramma pronto. Scatta una foto o carica un file.</span>
+                        </div>
+
+                        <button id="btn-analyze-ai" onclick="analyzeWithAI()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-blum-orange to-amber-500 hover:from-blum-orangeHover hover:to-amber-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-orange-900/30 transition-all">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Analizza con AI</span>
+                        </button>
+                    </div>
+
+                    <!-- Card Risultato Analisi AI -->
+                    <div id="ai-result-card" class="hidden bg-slate-800 border border-slate-700 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-2.5">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-robot text-blum-orange"></i>
+                                Istruzioni Consigliate
+                            </h3>
+                            <button onclick="document.getElementById('ai-result-card').classList.add('hidden')" class="text-slate-400 hover:text-white text-xs">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <div id="ai-result-content" class="text-xs sm:text-sm text-slate-200 leading-relaxed space-y-2 whitespace-pre-wrap"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 1: DIAGNOSTICA INTERATTIVA ================= -->
+        <section id="section-diagnostica" class="hidden space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- Colonna Sinistra: Selezione Difetto -->
+                <div class="lg:col-span-5 space-y-2.5">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 px-1">1. Seleziona il difetto dell'anta</h2>
+
+                    <button id="def-sag-down" onclick="selectDefect('sag-down')" class="defect-card w-full text-left p-3.5 rounded-xl border border-blum-orange bg-slate-800 shadow-sm transition-all flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-blum-orange/20 text-blum-orange flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-arrow-trend-down"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-white">Pende in basso (lato maniglia)</div>
+                            <div class="text-xs text-slate-400 mt-0.5">L'anta tocca in basso o la fessura in alto si allarga.</div>
+                        </div>
+                    </button>
+
+                    <button id="def-gap-top-narrow" onclick="selectDefect('gap-top-narrow')" class="defect-card w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-800/50 hover:border-slate-500 transition-all flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-blum-orange/15 text-blum-orange flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-white">Punta in alto (lato maniglia)</div>
+                            <div class="text-xs text-slate-400 mt-0.5">L'anta sfrega nella parte alta del mobile.</div>
+                        </div>
+                    </button>
+
+                    <button id="def-protrude-top" onclick="selectDefect('protrude-top')" class="defect-card w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-800/50 hover:border-slate-500 transition-all flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-arrows-left-right-to-line"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-white">Sporge troppo in alto</div>
+                            <div class="text-xs text-slate-400 mt-0.5">La parte alta non chiude a filo scocca.</div>
+                        </div>
+                    </button>
+
+                    <button id="def-protrude-bottom" onclick="selectDefect('protrude-bottom')" class="defect-card w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-800/50 hover:border-slate-500 transition-all flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-arrows-left-right-to-line"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-white">Sporge troppo in basso</div>
+                            <div class="text-xs text-slate-400 mt-0.5">La parte bassa rimane aperta rispetto al mobile.</div>
+                        </div>
+                    </button>
+
+                    <button id="def-too-low" onclick="selectDefect('too-low')" class="defect-card w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-800/50 hover:border-slate-500 transition-all flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-up-down"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-white">Troppo bassa o troppo alta</div>
+                            <div class="text-xs text-slate-400 mt-0.5">Disallineata verticalmente rispetto alle altre ante.</div>
+                        </div>
+                    </button>
+
+                    <button id="def-gap-parallel" onclick="selectDefect('gap-parallel')" class="defect-card w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-800/50 hover:border-slate-500 transition-all flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-left-right"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-white">Fessura parallela larga / stretta</div>
+                            <div class="text-xs text-slate-400 mt-0.5">L'anta è dritta ma va traslata a destra o sinistra.</div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Colonna Destra: Diagramma Anta + Istruzioni -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
+                            <h3 id="diag-title" class="text-base font-bold text-white">L'anta pende in basso (lato maniglia)</h3>
+                            <span id="badge-screw-type" class="text-[11px] font-bold px-2.5 py-1 rounded-full border bg-blum-orange/20 text-blum-orange border-blum-orange/30">
+                                Vite Anteriore (Laterale)
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                            <!-- Diagramma SVG Anta con 3 Cerniere -->
+                            <div class="sm:col-span-5 bg-slate-900 rounded-xl border border-slate-700 p-3 flex items-center justify-center">
+                                <svg viewBox="0 0 220 350" class="w-full max-w-[200px] h-auto">
+                                    <!-- Scocca Anta -->
+                                    <rect x="20" y="18" width="180" height="314" rx="6" fill="#0f172a" stroke="#475569" stroke-width="2.5"/>
+                                    <!-- Maniglia -->
+                                    <rect id="svg-handle" x="176" y="140" width="7" height="70" rx="3.5" fill="#94a3b8"/>
+
+                                    <!-- Cerniera Superiore -->
+                                    <g id="hinge-group-top" transform="translate(26, 52)">
+                                        <rect x="0" y="0" width="54" height="32" rx="4" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+                                        <circle id="top-highlight" cx="44" cy="16" r="10" fill="none" stroke="#f26f21" stroke-width="2.5" class="pulse-target hidden"/>
+                                        <circle id="top-plate" cx="10" cy="16" r="4.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.2"/>
+                                        <circle id="top-center" cx="27" cy="16" r="4.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.2"/>
+                                        <circle id="top-front" cx="44" cy="16" r="4.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.2"/>
+                                        <text x="27" y="-5" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="600">SUP</text>
+                                    </g>
+
+                                    <!-- Cerniera Centrale -->
+                                    <g id="hinge-group-mid" transform="translate(26, 159)">
+                                        <rect x="0" y="0" width="54" height="32" rx="4" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+                                        <circle id="mid-highlight" cx="44" cy="16" r="10" fill="none" stroke="#f26f21" stroke-width="2.5" class="pulse-target hidden"/>
+                                        <circle id="mid-plate" cx="10" cy="16" r="4.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.2"/>
+                                        <circle id="mid-center" cx="27" cy="16" r="4.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.2"/>
+                                        <circle id="mid-front" cx="44" cy="16" r="4.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.2"/>
+                                        <text x="27" y="-5" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="600">CEN</text>
+                                    </g>
+
+                                    <!-- Cerniera Inferiore -->
+                                    <g id="hinge-group-bot" transform="translate(26, 266)">
+                                        <rect x="0" y="0" width="54" height="32" rx="4" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+                                        <circle id="bot-highlight" cx="44" cy="16" r="10" fill="none" stroke="#f26f21" stroke-width="2.5" class="pulse-target hidden"/>
+                                        <circle id="bot-plate" cx="10" cy="16" r="4.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.2"/>
+                                        <circle id="bot-center" cx="27" cy="16" r="4.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.2"/>
+                                        <circle id="bot-front" cx="44" cy="16" r="4.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.2"/>
+                                        <text x="27" y="-5" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="600">INF</text>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <!-- Passaggi testuali -->
+                            <div class="sm:col-span-7 space-y-4">
+                                <div id="diag-steps" class="text-xs sm:text-sm text-slate-200 space-y-3"></div>
+                                <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 flex items-start gap-2.5">
+                                    <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-0.5 shrink-0"></i>
+                                    <p id="diag-warning" class="text-xs text-amber-200 leading-relaxed"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mini legenda direzione di rotazione -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3 flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-sky-400 shrink-0">
+                                <i class="fa-solid fa-rotate-right text-lg"></i>
+                            </div>
+                            <div class="text-xs">
+                                <div class="font-bold text-white">Senso ORARIO</div>
+                                <div class="text-slate-400">Avvita (come chiudere un tappo)</div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3 flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-blum-orange shrink-0">
+                                <i class="fa-solid fa-rotate-left text-lg"></i>
+                            </div>
+                            <div class="text-xs">
+                                <div class="font-bold text-white">Senso ANTIORARIO</div>
+                                <div class="text-slate-400">Svita (apre verso sinistra)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: RESET A ZERO ================= -->
+        <section id="section-reset" class="hidden space-y-5">
+            <div class="bg-gradient-to-r from-slate-800 to-slate-800/60 border border-slate-700 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-left text-blum-orange"></i>
+                        Procedura "Reset a Zero" (Posizione Neutra)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                        Se hai girato troppe viti e l'anta è fuori squadra, segui questi 3 step in ordine per riportare le 3 cerniere al centro della loro corsa.
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="text-right">
+                        <div class="text-xs text-slate-400">Progresso</div>
+                        <div id="reset-progress-text" class="text-lg font-bold text-blum-orange">0 / 9</div>
+                    </div>
+                    <button onclick="clearResetCheckboxes()" class="px-3 py-2 text-xs font-medium bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition-colors">
+                        Azzera spunte
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                <div id="reset-progress-bar" class="h-full bg-blum-orange transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <!-- Step 1: Altezza -->
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 space-y-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold shrink-0">1</div>
+                    <div>
+                        <h3 class="font-bold text-white text-base">Regolazione in Altezza (Viti della Basetta)</h3>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                            Allenta leggermente le due viti superiori e inferiori della <strong>basetta</strong> (fissate sul fianco del mobile), fai scorrere la cerniera esattamente al centro dell'asola e stringile nuovamente.
+                        </p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pl-0 sm:pl-11">
+                    <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-slate-500 transition-colors">
+                        <input type="checkbox" class="reset-chk w-5 h-5 accent-orange-500 rounded" onchange="updateResetProgress()">
+                        <span class="text-sm font-medium text-slate-200">Cerniera Superiore</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-slate-500 transition-colors">
+                        <input type="checkbox" class="reset-chk w-5 h-5 accent-orange-500 rounded" onchange="updateResetProgress()">
+                        <span class="text-sm font-medium text-slate-200">Cerniera Centrale</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-slate-500 transition-colors">
+                        <input type="checkbox" class="reset-chk w-5 h-5 accent-orange-500 rounded" onchange="updateResetProgress()">
+                        <span class="text-sm font-medium text-slate-200">Cerniera Inferiore</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Step 2: Laterale -->
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 space-y-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-full bg-blum-orange/20 text-blum-orange border border-blum-orange/30 flex items-center justify-center font-bold shrink-0">2</div>
+                    <div>
+                        <h3 class="font-bold text-white text-base">Regolazione Laterale (Vite Anteriore)</h3>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                            Agisci sulla <strong>vite anteriore</strong> (quella più vicina allo sportello). Portala a metà della sua corsa in modo che i bordi laterali della cerniera siano paralleli e dritti.
+                        </p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pl-0 sm:pl-11">
+                    <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-slate-500 transition-colors">
+                        <input type="checkbox" class="reset-chk w-5 h-5 accent-orange-500 rounded" onchange="updateResetProgress()">
+                        <span class="text-sm font-medium text-slate-200">Cerniera Superiore</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-slate-500 transition-colors">
+                        <input type="checkbox" class="reset-chk w-5 h-5 accent-orange-500 rounded" onchange="updateResetProgress()">
+                        <span class="text-sm font-medium text-slate-200">Cerniera Centrale</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-slate-500 transition-colors">
+                        <input type="checkbox" class="reset-chk w-5 h-5 accent-orange-500 rounded" onchange="updateResetProgress()">
+                        <span class="text-sm font-medium text-slate-200">Cerniera Inferiore</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Step 3: Profondità -->
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 space-y-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center font-bold shrink-0">3</div>
+                    <div>
+                        <h3 class="font-bold text-white text-base">Regolazione Profondità (Vite Centrale Eccentrica)</h3>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                            Ruota la <strong>vite centrale eccentrica</strong> (ruota liberamente di 360° senza fermarsi mai). Osserva l'anta: trova il punto di massima sporgenza e quello di massima chiusura, poi fermala esattamente a metà tra i due.
+                        </p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pl-0 sm:pl-11">
+                    <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-slate-500 transition-colors">
+                        <input type="checkbox" class="reset-chk w-5 h-5 accent-orange-500 rounded" onchange="updateResetProgress()">
+                        <span class="text-sm font-medium text-slate-200">Cerniera Superiore</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-slate-500 transition-colors">
+                        <input type="checkbox" class="reset-chk w-5 h-5 accent-orange-500 rounded" onchange="updateResetProgress()">
+                        <span class="text-sm font-medium text-slate-200">Cerniera Centrale</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-slate-500 transition-colors">
+                        <input type="checkbox" class="reset-chk w-5 h-5 accent-orange-500 rounded" onchange="updateResetProgress()">
+                        <span class="text-sm font-medium text-slate-200">Cerniera Inferiore</span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: MAPPA DELLA CERNIERA BLUM ================= -->
+        <section id="section-mappa" class="hidden space-y-5">
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-xl">
+                <h2 class="text-lg font-bold text-white mb-1">Anatomia della Cerniera Blum (con vite eccentrica)</h2>
+                <p class="text-xs sm:text-sm text-slate-400 mb-5">Schema laterale semplificato del braccio della cerniera fissato sul fianco del mobile.</p>
+
+                <!-- SVG Schema Cerniera -->
+                <div class="bg-slate-900 rounded-xl border border-slate-700 p-4 overflow-x-auto">
+                    <svg viewBox="0 0 600 220" class="w-full max-w-2xl mx-auto h-auto">
+                        <!-- Fianco del mobile -->
+                        <rect x="20" y="160" width="560" height="40" rx="4" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+                        <text x="300" y="185" text-anchor="middle" fill="#64748b" font-size="13" font-weight="600">FIANCO DEL MOBILE (interno)</text>
+
+                        <!-- Basetta -->
+                        <rect x="90" y="140" width="220" height="20" rx="3" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+                        
+                        <!-- Braccio Cerniera -->
+                        <path d="M 110 140 L 110 95 L 430 95 L 460 120 L 460 140 Z" fill="#334155" stroke="#cbd5e1" stroke-width="2"/>
+                        
+                        <!-- Scodellino su anta -->
+                        <rect x="460" y="55" width="45" height="95" rx="4" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+                        <text x="482" y="45" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="bold">ANTA</text>
+
+                        <!-- 1. Viti Basetta (Altezza) -->
+                        <circle cx="135" cy="148" r="8" fill="#10b981" stroke="#fff" stroke-width="2"/>
+                        <line x1="135" y1="140" x2="135" y2="55" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 3"/>
+                        <rect x="45" y="15" width="180" height="40" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+                        <text x="135" y="33" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">VITI BASETTA</text>
+                        <text x="135" y="47" text-anchor="middle" fill="#a7f3d0" font-size="10">Altezza (Su / Giù)</text>
+
+                        <!-- 2. Vite Centrale Eccentrica (Profondità) -->
+                        <circle cx="285" cy="108" r="10" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+                        <line x1="285" y1="98" x2="285" y2="55" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3"/>
+                        <rect x="195" y="15" width="180" height="40" rx="6" fill="#78350f" stroke="#f59e0b" stroke-width="1.5"/>
+                        <text x="285" y="33" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">VITE ECCENTRICA</text>
+                        <text x="285" y="47" text-anchor="middle" fill="#fde68a" font-size="10">Profondità (Avanti / Indietro)</text>
+
+                        <!-- 3. Vite Anteriore (Laterale) -->
+                        <circle cx="385" cy="108" r="10" fill="#f26f21" stroke="#fff" stroke-width="2"/>
+                        <line x1="385" y1="98" x2="385" y2="55" stroke="#f26f21" stroke-width="1.5" stroke-dasharray="4 3"/>
+                        <rect x="330" y="15" width="175" height="40" rx="6" fill="#7c2d12" stroke="#f26f21" stroke-width="1.5" transform="translate(30,0)"/>
+                        <text x="447" y="33" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">VITE ANTERIORE</text>
+                        <text x="447" y="47" text-anchor="middle" fill="#fed7aa" font-size="10">Laterale (Destra / Sinistra)</text>
+                    </svg>
+                </div>
+
+                <!-- 3 Card esplicative -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+                    <div class="bg-slate-900/80 border border-emerald-500/30 rounded-xl p-4">
+                        <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm mb-2">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            Basetta (Altezza)
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Permette di alzare o abbassare tutta l'anta di ±2 mm. Su 3 cerniere vanno allentate tutte e 3 contemporaneamente per spostare l'anta.
+                        </p>
+                    </div>
+                    <div class="bg-slate-900/80 border border-amber-500/30 rounded-xl p-4">
+                        <div class="flex items-center gap-2 text-amber-400 font-bold text-sm mb-2">
+                            <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                            Centrale Eccentrica (Profondità)
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            <strong>Attenzione:</strong> non ha un finecorsa! Ruotandola avvicina o allontana l'anta dalla scocca del mobile (+3 / -2 mm).
+                        </p>
+                    </div>
+                    <div class="bg-slate-900/80 border border-blum-orange/30 rounded-xl p-4">
+                        <div class="flex items-center gap-2 text-blum-orange font-bold text-sm mb-2">
+                            <span class="w-3 h-3 rounded-full bg-blum-orange"></span>
+                            Anteriore (Laterale)
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            La più usata per mettere in bolla lo sportello. Sposta il lato dell'anta a destra o sinistra e corregge la pendenza.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: REGISTRO GIRI E NOTE ================= -->
+        <section id="section-note" class="hidden space-y-5">
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-xl space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-clipboard-list text-blum-orange"></i>
+                            Contatore Quarti di Giro
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Tieni traccia di ogni quarto di giro effettuato (es. +1 = 1/4 orario, -1 = 1/4 antiorario). Salvataggio automatico.</p>
+                    </div>
+                    <button onclick="resetCounters()" class="px-3 py-2 text-xs font-medium bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 rounded-lg transition-colors shrink-0">
+                        <i class="fa-solid fa-trash-can mr-1"></i> Azzera contatori
+                    </button>
+                </div>
+
+                <!-- Tabella Contatori -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-xs uppercase text-slate-400">
+                                <th class="py-3 px-2">Cerniera</th>
+                                <th class="py-3 px-2 text-center text-blum-orange">Vite Anteriore<br><span class="text-[10px] font-normal lowercase">(laterale)</span></th>
+                                <th class="py-3 px-2 text-center text-amber-400">Vite Centrale<br><span class="text-[10px] font-normal lowercase">(eccentrica)</span></th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-700/60 text-sm">
+                            <!-- Superiore -->
+                            <tr>
+                                <td class="py-3.5 px-2 font-semibold text-white">Superiore</td>
+                                <td class="py-3.5 px-2">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <button onclick="changeCounter('top_front', -1)" class="screw-btn w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">-</button>
+                                        <span id="cnt-top_front" class="w-8 text-center font-mono font-bold text-base text-white">0</span>
+                                        <button onclick="changeCounter('top_front', 1)" class="screw-btn w-8 h-8 rounded-lg bg-blum-orange hover:bg-blum-orangeHover text-white font-bold">+</button>
+                                    </div>
+                                </td>
+                                <td class="py-3.5 px-2">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <button onclick="changeCounter('top_center', -1)" class="screw-btn w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">-</button>
+                                        <span id="cnt-top_center" class="w-8 text-center font-mono font-bold text-base text-white">0</span>
+                                        <button onclick="changeCounter('top_center', 1)" class="screw-btn w-8 h-8 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold">+</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- Centrale -->
+                            <tr>
+                                <td class="py-3.5 px-2 font-semibold text-white">Centrale</td>
+                                <td class="py-3.5 px-2">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <button onclick="changeCounter('mid_front', -1)" class="screw-btn w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">-</button>
+                                        <span id="cnt-mid_front" class="w-8 text-center font-mono font-bold text-base text-white">0</span>
+                                        <button onclick="changeCounter('mid_front', 1)" class="screw-btn w-8 h-8 rounded-lg bg-blum-orange hover:bg-blum-orangeHover text-white font-bold">+</button>
+                                    </div>
+                                </td>
+                                <td class="py-3.5 px-2">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <button onclick="changeCounter('mid_center', -1)" class="screw-btn w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">-</button>
+                                        <span id="cnt-mid_center" class="w-8 text-center font-mono font-bold text-base text-white">0</span>
+                                        <button onclick="changeCounter('mid_center', 1)" class="screw-btn w-8 h-8 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold">+</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- Inferiore -->
+                            <tr>
+                                <td class="py-3.5 px-2 font-semibold text-white">Inferiore</td>
+                                <td class="py-3.5 px-2">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <button onclick="changeCounter('bot_front', -1)" class="screw-btn w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">-</button>
+                                        <span id="cnt-bot_front" class="w-8 text-center font-mono font-bold text-base text-white">0</span>
+                                        <button onclick="changeCounter('bot_front', 1)" class="screw-btn w-8 h-8 rounded-lg bg-blum-orange hover:bg-blum-orangeHover text-white font-bold">+</button>
+                                    </div>
+                                </td>
+                                <td class="py-3.5 px-2">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <button onclick="changeCounter('bot_center', -1)" class="screw-btn w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">-</button>
+                                        <span id="cnt-bot_center" class="w-8 text-center font-mono font-bold text-base text-white">0</span>
+                                        <button onclick="changeCounter('bot_center', 1)" class="screw-btn w-8 h-8 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold">+</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Note libere -->
+                <div class="pt-3">
+                    <label for="user-notes" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Appunti liberi (es. "Anta frigo", "Basetta alzata di 1mm")</label>
+                    <textarea id="user-notes" rows="3" oninput="saveNotes()" placeholder="Scrivi qui le tue osservazioni..." class="w-full rounded-xl bg-slate-900 border border-slate-700 p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blum-orange transition-colors"></textarea>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900/60 border-t border-slate-800 py-4 px-4 text-center text-xs text-slate-500 space-y-2">
+        <p>Consiglio: fai piccoli movimenti (massimo <strong>1/2 giro</strong> alla volta) e richiudi l'anta per controllare il risultato.</p>
+        <p class="text-[11px] text-slate-400">
+            <i class="fa-solid fa-mobile-screen-button text-blum-orange mr-1"></i>
+            <strong>Per installare su telefono (Brave/Chrome):</strong> tocca il menu <strong>⋮</strong> (tre puntini) e seleziona <strong>"Aggiungi a schermata Home"</strong> o <strong>"Installa app"</strong>. Su iPhone/Safari: tocca <strong>Condividi</strong> → <strong>"Aggiungi a Home"</strong>.
+        </p>
+    </footer>
+
+    <!-- Modal Guida APK / Scarica HTML -->
+    <div id="apk-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-brands fa-android text-emerald-400 text-lg"></i>
+                    Crea APK / Scarica App
+                </h3>
+                <button onclick="closeApkGuide()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <p>Non è possibile compilare direttamente un file <code class="text-amber-300">.apk</code> dentro il browser, ma puoi ottenerlo in 2 minuti:</p>
+                <ol class="list-decimal list-inside space-y-1.5 text-slate-200">
+                    <li>Premi il pulsante qui sotto per scaricare <strong>index.html</strong>.</li>
+                    <li>Apri <strong>webintoapp.com</strong>, scegli <strong>HTML</strong> e carica il file appena scaricato.</li>
+                    <li>Imposta il nome <em>BlumAdjust</em> e scarica lo <strong>.zip</strong> con il tuo file <strong>.apk</strong> pronto da installare su Android.</li>
+                </ol>
+            </div>
+            <div class="flex gap-2.5 pt-2">
+                <button onclick="downloadHtmlFile()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
+                    <i class="fa-solid fa-file-arrow-down"></i>
+                    <span>Scarica index.html</span>
+                </button>
+                <button onclick="closeApkGuide()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium transition-colors">
+                    Chiudi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logica Applicativa -->
+    <script>
+        let currentSide = 'left'; // 'left' o 'right'
+        let currentDefect = 'sag-down';
+        let mediaStream = null;
+        let showGrid = true;
+        let capturedImageBase64 = null;
+        let capturedImageMime = 'image/jpeg';
+        let isUploadedVideoActive = false;
+
+        // Dati contatori
+        let counters = {
+            top_front: 0, top_center: 0,
+            mid_front: 0, mid_center: 0,
+            bot_front: 0, bot_center: 0
+        };
+
+        // Configurazione difetti e istruzioni
+        const defectData = {
+            'sag-down': {
+                title: "L'anta pende in basso (lato maniglia)",
+                badge: "Vite Anteriore (Laterale)",
+                badgeColor: "orange",
+                warning: "Agisci prima sulla cerniera Superiore (e se non basta sull'Inferiore). Solo alla fine allinea la Centrale.",
+                targets: [
+                    { hinge: 'top', screw: 'front' },
+                    { hinge: 'bot', screw: 'front' }
+                ],
+                getSteps: (side) => side === 'left' ? [
+                    "<strong>Cerniera Superiore:</strong> ruota la <em>vite anteriore</em> in senso <strong>ANTIORARIO</strong> (svita) per tirare su l'angolo destro dell'anta.",
+                    "<strong>Cerniera Inferiore:</strong> se l'anta è ancora storta, ruota la <em>vite anteriore</em> in senso <strong>ORARIO</strong> (avvita) per spingere il basso verso destra.",
+                    "<strong>Cerniera Centrale:</strong> regola la vite anteriore solo alla fine in modo che la cerniera non forzi."
+                ] : [
+                    "<strong>Cerniera Superiore:</strong> ruota la <em>vite anteriore</em> in senso <strong>ORARIO</strong> (avvita) per tirare su l'angolo sinistro dell'anta.",
+                    "<strong>Cerniera Inferiore:</strong> se serve ancora margine, ruota la <em>vite anteriore</em> in senso <strong>ANTIORARIO</strong> (svita) per spingere il basso verso sinistra.",
+                    "<strong>Cerniera Centrale:</strong> regola la vite anteriore solo alla fine per scaricare la tensione."
+                ]
+            },
+            'gap-top-narrow': {
+                title: "L'anta punta in alto (lato maniglia)",
+                badge: "Vite Anteriore (Laterale)",
+                badgeColor: "orange",
+                warning: "Fai piccoli giri da 1/2 alla volta: l'anta si sposta velocemente.",
+                targets: [
+                    { hinge: 'top', screw: 'front' },
+                    { hinge: 'bot', screw: 'front' }
+                ],
+                getSteps: (side) => side === 'left' ? [
+                    "<strong>Cerniera Superiore:</strong> ruota la <em>vite anteriore</em> in senso <strong>ORARIO</strong> (avvita) per far scendere leggermente il lato destro.",
+                    "<strong>Cerniera Inferiore:</strong> se serve, ruota la <em>vite anteriore</em> in senso <strong>ANTIORARIO</strong> (svita).",
+                    "<strong>Cerniera Centrale:</strong> riallinea infine la cerniera centrale."
+                ] : [
+                    "<strong>Cerniera Superiore:</strong> ruota la <em>vite anteriore</em> in senso <strong>ANTIORARIO</strong> (svita) per far scendere il lato sinistro.",
+                    "<strong>Cerniera Inferiore:</strong> se serve, ruota la <em>vite anteriore</em> in senso <strong>ORARIO</strong> (avvita).",
+                    "<strong>Cerniera Centrale:</strong> riallinea infine la cerniera centrale."
+                ]
+            },
+            'protrude-top': {
+                title: "L'anta sporge troppo in alto",
+                badge: "Vite Centrale Eccentrica (Profondità)",
+                badgeColor: "amber",
+                warning: "Ricorda: la vite centrale eccentrica non ha un blocco di finecorsa! Ruotala piano osservando l'anta che si avvicina alla scocca.",
+                targets: [
+                    { hinge: 'top', screw: 'center' }
+                ],
+                getSteps: () => [
+                    "<strong>Cerniera Superiore:</strong> agisci esclusivamente sulla <em>vite centrale eccentrica</em>.",
+                    "Ruotala di <strong>1/4 di giro</strong> alla volta finché l'angolo superiore dell'anta non tocca in modo uniforme il gommino o il fianco del mobile.",
+                    "Controlla che la <strong>cerniera centrale</strong> non rimanga in tensione e, se necessario, accompagnala leggermente."
+                ]
+            },
+            'protrude-bottom': {
+                title: "L'anta sporge troppo in basso",
+                badge: "Vite Centrale Eccentrica (Profondità)",
+                badgeColor: "amber",
+                warning: "La vite centrale eccentrica ruota liberamente di 360°. Fermati appena l'anta risulta parallela alla scocca.",
+                targets: [
+                    { hinge: 'bot', screw: 'center' }
+                ],
+                getSteps: () => [
+                    "<strong>Cerniera Inferiore:</strong> agisci sulla <em>vite centrale eccentrica</em>.",
+                    "Ruotala di <strong>1/4 di giro</strong> alla volta fino a riportare la parte bassa dell'anta a filo del mobile.",
+                    "Verifica che la cerniera <strong>centrale</strong> segua l'allineamento senza creare curvature nell'anta."
+                ]
+            },
+            'too-low': {
+                title: "L'anta è troppo bassa o troppo alta",
+                badge: "Viti della Basetta (Altezza)",
+                badgeColor: "emerald",
+                warning: "Quando allenti le 3 basette, l'anta diventa pesante: sostienila con una mano o chiedi aiuto!",
+                targets: [
+                    { hinge: 'top', screw: 'plate' },
+                    { hinge: 'mid', screw: 'plate' },
+                    { hinge: 'bot', screw: 'plate' }
+                ],
+                getSteps: () => [
+                    "<strong>Tutte e 3 le cerniere:</strong> individua le due viti sulla <em>basetta</em> (fissata al fianco del mobile).",
+                    "Allentale leggermente su <strong>Superiore, Centrale e Inferiore</strong>.",
+                    "Sposta l'intera anta in alto o in basso fino ad allinearla con l'anta vicina, poi stringi subito la vite superiore e inferiore."
+                ]
+            },
+            'gap-parallel': {
+                title: "Fessura parallela ma troppo larga / stretta",
+                badge: "Vite Anteriore (Tutte e 3)",
+                badgeColor: "orange",
+                warning: "Devi girare tutte e 3 le viti anteriori della stessa identica quantità di giro (es. 1/2 giro ciascuna) per mantenere l'anta dritta.",
+                targets: [
+                    { hinge: 'top', screw: 'front' },
+                    { hinge: 'mid', screw: 'front' },
+                    { hinge: 'bot', screw: 'front' }
+                ],
+                getSteps: (side) => side === 'left' ? [
+                    "<strong>Per spostare l'anta verso DESTRA:</strong> gira la <em>vite anteriore</em> di tutte e 3 le cerniere in senso <strong>ORARIO</strong>.",
+                    "<strong>Per spostare l'anta verso SINISTRA:</strong> gira la <em>vite anteriore</em> di tutte e 3 le cerniere in senso <strong>ANTIORARIO</strong>."
+                ] : [
+                    "<strong>Per spostare l'anta verso SINISTRA:</strong> gira la <em>vite anteriore</em> di tutte e 3 le cerniere in senso <strong>ORARIO</strong>.",
+                    "<strong>Per spostare l'anta verso DESTRA:</strong> gira la <em>vite anteriore</em> di tutte e 3 le cerniere in senso <strong>ANTIORARIO</strong>."
+                ]
+            }
+        };
+
+        // Gestione Tab
+        function switchTab(tabId) {
+            const sections = ['camera', 'diagnostica', 'reset', 'mappa', 'note'];
+            sections.forEach(s => {
+                document.getElementById('section-' + s).classList.toggle('hidden', s !== tabId);
+                const btn = document.getElementById('tab-' + s);
+                if (s === tabId) {
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('text-slate-400');
+                } else {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('text-slate-400');
+                }
+            });
+            // Ferma la fotocamera se l'utente esce dalla scheda Fotocamera AI
+            if (tabId !== 'camera' && mediaStream) {
+                stopCamera();
+            }
+        }
+
+        // Imposta lato cerniere (Left / Right)
+        function setHingeSide(side) {
+            currentSide = side;
+            const btnL = document.getElementById('btn-side-left');
+            const btnR = document.getElementById('btn-side-right');
+            const aiSideBadge = document.getElementById('ai-side-badge');
+            if (aiSideBadge) {
+                aiSideBadge.textContent = side === 'left' ? 'Cerniere: Sinistra' : 'Cerniere: Destra';
+            }
+            
+            if (side === 'left') {
+                btnL.className = "px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-blum-orange text-white";
+                btnR.className = "px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-300 hover:text-white";
+                // Specchia SVG normalmente
+                document.getElementById('hinge-group-top').setAttribute('transform', 'translate(26, 52)');
+                document.getElementById('hinge-group-mid').setAttribute('transform', 'translate(26, 159)');
+                document.getElementById('hinge-group-bot').setAttribute('transform', 'translate(26, 266)');
+                document.getElementById('svg-handle').setAttribute('x', '176');
+            } else {
+                btnR.className = "px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-blum-orange text-white";
+                btnL.className = "px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-300 hover:text-white";
+                // Sposta cerniere a destra
+                document.getElementById('hinge-group-top').setAttribute('transform', 'translate(140, 52)');
+                document.getElementById('hinge-group-mid').setAttribute('transform', 'translate(140, 159)');
+                document.getElementById('hinge-group-bot').setAttribute('transform', 'translate(140, 266)');
+                document.getElementById('svg-handle').setAttribute('x', '37');
+            }
+            renderDefect();
+        }
+
+        // Seleziona difetto
+        function selectDefect(defectKey) {
+            currentDefect = defectKey;
+            document.querySelectorAll('.defect-card').forEach(el => {
+                el.classList.remove('border-blum-orange', 'bg-slate-800', 'shadow-sm');
+                el.classList.add('border-slate-700', 'bg-slate-800/50');
+            });
+            const activeCard = document.getElementById('def-' + defectKey);
+            activeCard.classList.remove('border-slate-700', 'bg-slate-800/50');
+            activeCard.classList.add('border-blum-orange', 'bg-slate-800', 'shadow-sm');
+            renderDefect();
+        }
+
+        // Aggiorna SVG e Istruzioni
+        function renderDefect() {
+            const data = defectData[currentDefect];
+            document.getElementById('diag-title').textContent = data.title;
+            document.getElementById('diag-warning').textContent = data.warning;
+
+            // Badge
+            const badge = document.getElementById('badge-screw-type');
+            badge.textContent = data.badge;
+            badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full border ';
+            if (data.badgeColor === 'orange') badge.className += 'bg-blum-orange/20 text-blum-orange border-blum-orange/30';
+            if (data.badgeColor === 'amber') badge.className += 'bg-amber-500/20 text-amber-400 border-amber-500/30';
+            if (data.badgeColor === 'emerald') badge.className += 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
+
+            // Istruzioni testuali
+            const stepsContainer = document.getElementById('diag-steps');
+            stepsContainer.innerHTML = data.getSteps(currentSide).map((step, i) => `
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-slate-800 border border-slate-600 text-blum-orange text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                    <p class="leading-relaxed">${step}</p>
+                </div>
+            `).join('');
+
+            // Reset evidenziazioni SVG
+            ['top', 'mid', 'bot'].forEach(h => {
+                document.getElementById(h + '-highlight').classList.add('hidden');
+                ['plate', 'center', 'front'].forEach(s => {
+                    document.getElementById(h + '-' + s).setAttribute('fill', '#1e293b');
+                });
+            });
+
+            // Coordinate X per vite (a seconda che sia destra o sinistra)
+            const getScrewX = (screw) => {
+                if (screw === 'plate') return 10;
+                if (screw === 'center') return 27;
+                return 44; // front
+            };
+
+            const colorMap = {
+                plate: '#10b981',
+                center: '#f59e0b',
+                front: '#f26f21'
+            };
+
+            data.targets.forEach(t => {
+                const screwEl = document.getElementById(`${t.hinge}-${t.screw}`);
+                const highlightEl = document.getElementById(`${t.hinge}-highlight`);
+                screwEl.setAttribute('fill', colorMap[t.screw]);
+                highlightEl.setAttribute('cx', getScrewX(t.screw));
+                highlightEl.setAttribute('stroke', colorMap[t.screw]);
+                highlightEl.classList.remove('hidden');
+            });
+        }
+
+        // Progresso Reset a Zero
+        function updateResetProgress() {
+            const checks = document.querySelectorAll('.reset-chk');
+            const total = checks.length;
+            const checked = Array.from(checks).filter(c => c.checked).length;
+            document.getElementById('reset-progress-text').textContent = `${checked} / ${total}`;
+            document.getElementById('reset-progress-bar').style.width = `${(checked / total) * 100}%`;
+        }
+
+        function clearResetCheckboxes() {
+            document.querySelectorAll('.reset-chk').forEach(c => c.checked = false);
+            updateResetProgress();
+        }
+
+        // Gestione Contatori e LocalStorage
+        function loadSavedData() {
+            try {
+                const savedCounters = localStorage.getItem('blum_counters');
+                if (savedCounters) {
+                    counters = { ...counters, ...JSON.parse(savedCounters) };
+                    Object.keys(counters).forEach(k => {
+                        const el = document.getElementById('cnt-' + k);
+                        if (el) el.textContent = counters[k];
+                    });
+                }
+                const savedNotes = localStorage.getItem('blum_notes');
+                if (savedNotes) {
+                    const notesEl = document.getElementById('user-notes');
+                    if (notesEl) notesEl.value = savedNotes;
+                }
+            } catch (e) {
+                console.warn('Impossibile caricare i dati salvati:', e);
+            }
+        }
+
+        function changeCounter(key, delta) {
+            counters[key] = (counters[key] || 0) + delta;
+            const el = document.getElementById('cnt-' + key);
+            if (el) el.textContent = counters[key];
+            try {
+                localStorage.setItem('blum_counters', JSON.stringify(counters));
+            } catch (e) {}
+        }
+
+        function resetCounters() {
+            Object.keys(counters).forEach(k => {
+                counters[k] = 0;
+                const el = document.getElementById('cnt-' + k);
+                if (el) el.textContent = '0';
+            });
+            try {
+                localStorage.setItem('blum_counters', JSON.stringify(counters));
+            } catch (e) {}
+        }
+
+        function saveNotes() {
+            const notesEl = document.getElementById('user-notes');
+            if (!notesEl) return;
+            try {
+                localStorage.setItem('blum_notes', notesEl.value);
+            } catch (e) {}
+        }
+
+        function showCameraAlert(msg) {
+            const alertBox = document.getElementById('camera-alert');
+            const alertText = document.getElementById('camera-alert-text');
+            if (alertText) alertText.textContent = msg;
+            if (alertBox) alertBox.classList.remove('hidden');
+        }
+
+        function hideCameraAlert() {
+            const alertBox = document.getElementById('camera-alert');
+            if (alertBox) alertBox.classList.add('hidden');
+        }
+
+        function setMediaStatus(msg, ready) {
+            const statusEl = document.getElementById('ai-media-status');
+            if (!statusEl) return;
+            statusEl.innerHTML = ready
+                ? `<i class="fa-solid fa-circle-check text-emerald-400"></i><span class="text-emerald-300">${msg}</span>`
+                : `<i class="fa-regular fa-circle"></i><span>${msg}</span>`;
+        }
+
+        async function toggleCamera() {
+            hideCameraAlert();
+            if (mediaStream) {
+                stopCamera();
+                return;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showCameraAlert("Fotocamera dal vivo non supportata da questo browser. Usa 'Scatta dal Cell'.");
+                return;
+            }
+            try {
+                try {
+                    mediaStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: { ideal: 'environment' } },
+                        audio: false
+                    });
+                } catch (e) {
+                    mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                }
+                const videoEl = document.getElementById('camera-video');
+                videoEl.srcObject = mediaStream;
+                videoEl.classList.remove('hidden');
+
+                document.getElementById('uploaded-video').classList.add('hidden');
+                document.getElementById('captured-preview').classList.add('hidden');
+                document.getElementById('camera-placeholder').classList.add('hidden');
+                if (showGrid) {
+                    document.getElementById('alignment-grid').classList.remove('hidden');
+                }
+
+                const toggleBtn = document.getElementById('btn-toggle-camera');
+                toggleBtn.innerHTML = '<i class="fa-solid fa-video-slash"></i><span>Ferma Live</span>';
+                toggleBtn.classList.replace('bg-blum-orange', 'bg-red-600');
+                toggleBtn.classList.replace('hover:bg-blum-orangeHover', 'hover:bg-red-500');
+                const snapBtn = document.getElementById('btn-snap-photo');
+                snapBtn.disabled = false;
+                snapBtn.classList.remove('hidden');
+                snapBtn.classList.add('flex');
+            } catch (err) {
+                showCameraAlert("Permesso fotocamera negato o bloccato dal link di anteprima. Apri l'app su HTTPS con permessi fotocamera attivi oppure usa 'Scatta dal Cell'.");
+            }
+        }
+
+        function stopCamera() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+            const videoEl = document.getElementById('camera-video');
+            videoEl.srcObject = null;
+            videoEl.classList.add('hidden');
+
+            const toggleBtn = document.getElementById('btn-toggle-camera');
+            toggleBtn.innerHTML = '<i class="fa-solid fa-video"></i><span>Camera Live</span>';
+            toggleBtn.classList.replace('bg-red-600', 'bg-blum-orange');
+            toggleBtn.classList.replace('hover:bg-red-500', 'hover:bg-blum-orangeHover');
+            const snapBtn = document.getElementById('btn-snap-photo');
+            snapBtn.disabled = true;
+            snapBtn.classList.add('hidden');
+            snapBtn.classList.remove('flex');
+
+            if (!capturedImageBase64 && !isUploadedVideoActive) {
+                document.getElementById('camera-placeholder').classList.remove('hidden');
+                document.getElementById('alignment-grid').classList.add('hidden');
+            }
+        }
+
+        function toggleGrid() {
+            showGrid = !showGrid;
+            const grid = document.getElementById('alignment-grid');
+            if (showGrid && (mediaStream || capturedImageBase64 || isUploadedVideoActive)) {
+                grid.classList.remove('hidden');
+            } else {
+                grid.classList.add('hidden');
+            }
+        }
+
+        function snapPhoto() {
+            const videoEl = document.getElementById('camera-video');
+            if (!mediaStream || !videoEl.videoWidth) return;
+
+            const canvas = document.getElementById('capture-canvas');
+            canvas.width = videoEl.videoWidth;
+            canvas.height = videoEl.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            capturedImageBase64 = dataUrl.split(',')[1];
+            capturedImageMime = 'image/jpeg';
+
+            const imgPreview = document.getElementById('captured-preview');
+            imgPreview.src = dataUrl;
+            imgPreview.classList.remove('hidden');
+            document.getElementById('uploaded-video').classList.add('hidden');
+
+            stopCamera();
+            if (showGrid) {
+                document.getElementById('alignment-grid').classList.remove('hidden');
+            }
+            setMediaStatus("Foto catturata e pronta per l'analisi AI.", true);
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            hideCameraAlert();
+            if (mediaStream) {
+                stopCamera();
+            }
+
+            const imgPreview = document.getElementById('captured-preview');
+            const upVideo = document.getElementById('uploaded-video');
+            document.getElementById('camera-placeholder').classList.add('hidden');
+
+            if (file.type.startsWith('video/')) {
+                isUploadedVideoActive = true;
+                imgPreview.classList.add('hidden');
+                const objectUrl = URL.createObjectURL(file);
+                upVideo.src = objectUrl;
+                upVideo.classList.remove('hidden');
+                if (showGrid) {
+                    document.getElementById('alignment-grid').classList.remove('hidden');
+                }
+                setMediaStatus("Video caricato: metti in pausa sul fotogramma desiderato e premi Analizza con AI.", true);
+                capturedImageBase64 = null; // verrà estratto dal video corrente
+            } else if (file.type.startsWith('image/')) {
+                isUploadedVideoActive = false;
+                upVideo.classList.add('hidden');
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const dataUrl = e.target.result;
+                    imgPreview.src = dataUrl;
+                    imgPreview.classList.remove('hidden');
+                    if (showGrid) {
+                        document.getElementById('alignment-grid').classList.remove('hidden');
+                    }
+                    capturedImageBase64 = dataUrl.split(',')[1];
+                    capturedImageMime = file.type || 'image/jpeg';
+                    setMediaStatus("Immagine caricata e pronta per l'analisi AI.", true);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                showCameraAlert("Formato file non supportato. Seleziona un'immagine o un video.");
+            }
+        }
+
+        function extractFrameFromUploadedVideo() {
+            const upVideo = document.getElementById('uploaded-video');
+            if (!upVideo || !upVideo.videoWidth) return null;
+            const canvas = document.getElementById('capture-canvas');
+            canvas.width = upVideo.videoWidth;
+            canvas.height = upVideo.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(upVideo, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            capturedImageMime = 'image/jpeg';
+            return dataUrl.split(',')[1];
+        }
+
+        async function analyzeWithAI() {
+            hideCameraAlert();
+
+            let base64ToSend = capturedImageBase64;
+            if (isUploadedVideoActive && !base64ToSend) {
+                base64ToSend = extractFrameFromUploadedVideo();
+            }
+
+            if (!base64ToSend) {
+                showCameraAlert("Scatta prima una foto oppure carica una foto o un video dalla galleria.");
+                return;
+            }
+
+            const btn = document.getElementById('btn-analyze-ai');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Analisi in corso...</span>';
+
+            const userDesc = document.getElementById('ai-problem-desc').value.trim();
+            const sideLabel = currentSide === 'left' ? 'Sinistra' : 'Destra';
+
+            const promptText = `Sei un falegname esperto in cerniere Blum a 3 cerniere per anta (Superiore, Centrale, Inferiore) con vite centrale eccentrica (profondità senza finecorsa), vite anteriore (laterale) e viti basetta (altezza).
+Posizione cerniere dell'anta: ${sideLabel}.
+${userDesc ? `Descrizione utente: "${userDesc}".` : 'Nessuna descrizione aggiuntiva fornita.'}
+
+Analizza l'immagine allegata e fornisci istruzioni chiare, sintetiche e passo passo in italiano indicando:
+1. Quale cerniera toccare (Superiore, Centrale, Inferiore)
+2. Quale vite regolare (Anteriore laterale, Centrale eccentrica di profondità, o Viti basetta altezza)
+3. Direzione e quantità di giri consigliati (es. 1/4 di giro orario o antiorario)
+Ricorda di avvisare di riallineare la cerniera centrale solo alla fine per scaricare tensioni.`;
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [
+                    {
+                        role: "user",
+                        parts: [
+                            { text: promptText },
+                            {
+                                inlineData: {
+                                    mimeType: capturedImageMime,
+                                    data: base64ToSend
+                                }
+                            }
+                        ]
+                    }
+                ]
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (text) {
+                    const card = document.getElementById('ai-result-card');
+                    const content = document.getElementById('ai-result-content');
+                    content.textContent = text;
+                    card.classList.remove('hidden');
+                    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    showCameraAlert("L'analisi AI non ha restituito una risposta valida. Riprova con un'inquadratura più chiara.");
+                }
+            } catch (err) {
+                showCameraAlert("Errore di connessione durante l'analisi AI. Controlla la connessione e riprova.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        // Inizializzazione
+        window.onload = function() {
+            renderDefect();
+            loadSavedData();
+            initPWA();
+        };
+
+        // ================= SUPPORTO PWA INSTALLABILE =================
+        let deferredInstallPrompt = null;
+
+        function initPWA() {
+            try {
+                // Genera Web App Manifest dinamico (single-file)
+                const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23f26f21'/%3E%3Cpath d='M55 137l82-82M120 55h17v17M72 137H55v-17' stroke='white' stroke-width='14' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E";
+                const manifest = {
+                    name: "BlumAdjust Pro - Cerniere Blum",
+                    short_name: "BlumAdjust",
+                    description: "Guida interattiva per regolare ante con 3 cerniere Blum e vite eccentrica.",
+                    start_url: ".",
+                    display: "standalone",
+                    orientation: "portrait",
+                    background_color: "#0f172a",
+                    theme_color: "#f26f21",
+                    icons: [
+                        { src: iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+                        { src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = manifestUrl;
+                document.head.appendChild(link);
+
+                // Registra un Service Worker minimale per soddisfare i requisiti di installazione PWA
+                if ('serviceWorker' in navigator && location.protocol === 'https:') {
+                    const swCode = `
+                        self.addEventListener('install', (e) => self.skipWaiting());
+                        self.addEventListener('activate', (e) => self.clients.claim());
+                        self.addEventListener('fetch', (e) => {});
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+                }
+            } catch (e) {
+                console.warn('PWA init warning:', e);
+            }
+
+            // Intercetta l'evento di installazione su Chrome/Brave Android
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                const btn = document.getElementById('btn-install-app');
+                if (btn) {
+                    btn.classList.remove('hidden');
+                    btn.classList.add('flex');
+                }
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                const btn = document.getElementById('btn-install-app');
+                if (btn) {
+                    btn.classList.add('hidden');
+                    btn.classList.remove('flex');
+                }
+            });
+        }
+
+        async function installPWA() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            const btn = document.getElementById('btn-install-app');
+            if (btn) {
+                btn.classList.add('hidden');
+                btn.classList.remove('flex');
+            }
+        }
+
+        // ================= GUIDA APK & DOWNLOAD HTML =================
+        function openApkGuide() {
+            const modal = document.getElementById('apk-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeApkGuide() {
+            const modal = document.getElementById('apk-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function downloadHtmlFile() {
+            try {
+                const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                console.warn('Errore durante il download di index.html:', e);
+            }
+        }
+    </script>
+</body>
+</html>
